@@ -37,5 +37,6 @@
     ./no-neck-pain.nix
     ./prompt-yank.nix
     ./better-escape.nix
+    ./dap.nix
   ];
 }
