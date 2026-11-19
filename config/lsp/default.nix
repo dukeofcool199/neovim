@@ -1,4 +1,33 @@
 {...}: {
+  keymaps = [
+    {
+      mode = "n";
+      key = "<leader>tl";
+      # Re-enable only what was turned off: bare `:lsp enable` would also start
+      # every lspconfig config matching the filetype, enabled or not.
+      action.__raw = ''
+        (function()
+          local disabled
+          return function()
+            if disabled then
+              vim.lsp.enable(disabled)
+              disabled = nil
+              vim.notify("LSP on", vim.log.levels.INFO)
+            else
+              disabled = vim.tbl_map(function(c) return c.name end, vim.lsp.get_configs({ enabled = true }))
+              vim.lsp.enable(disabled, false)
+              vim.notify("LSP off", vim.log.levels.INFO)
+            end
+          end
+        end)()
+      '';
+      options = {
+        desc = "Toggle LSP";
+        silent = true;
+      };
+    }
+  ];
+
   plugins.lsp = {
     enable = true;
 
