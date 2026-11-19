@@ -92,24 +92,6 @@
         silent = true;
       };
     }
-    {
-      mode = "n";
-      key = "<leader>tl";
-      action = "<cmd>tabnext<cr>";
-      options = {
-        desc = "Next Tab";
-        silent = true;
-      };
-    }
-    {
-      mode = "n";
-      key = "<leader>tH";
-      action = "<cmd>tabprevious<cr>";
-      options = {
-        desc = "Previous Tab";
-        silent = true;
-      };
-    }
 
     # Toggle line wrap
     {

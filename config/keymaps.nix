@@ -107,7 +107,7 @@
     }
     {
       mode = "n";
-      key = "<leader>bn";
+      key = "<C-.>";
       action = "<cmd>bnext<cr>";
       options = {
         silent = true;
@@ -117,7 +117,7 @@
     }
     {
       mode = "n";
-      key = "<leader>bp";
+      key = "<C-,>";
       action = "<cmd>bprevious<cr>";
       options = {
         silent = true;
