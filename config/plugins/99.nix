@@ -1,5 +1,7 @@
 # 99 -- selection rewrite and project search, driven by the claude CLI.
 {pkgs, ...}: let
+  # 99.nvim: selection rewrite and project search via Claude CLI providers.
+  # See https://github.com/whiteboardguy/99
   plugin-99 = pkgs.vimUtils.buildVimPlugin {
     name = "99";
     src = pkgs.fetchFromGitHub {
@@ -41,41 +43,10 @@ in {
         },
       }
 
-      --- Load project-local 99 config from `.99.lua` in the cwd.
-      --- The file should return a table of options to merge over base_config.
-      local function load_project_config()
-        local path = vim.uv.cwd() .. "/.99.lua"
-        if vim.fn.filereadable(path) == 0 then
-          return {}
-        end
-        local ok, cfg = pcall(dofile, path)
-        if not ok then
-          vim.notify("99: failed to load " .. path .. ": " .. tostring(cfg), vim.log.levels.WARN)
-          return {}
-        end
-        if type(cfg) ~= "table" then
-          return {}
-        end
-        return cfg
-      end
-
-      local function apply99()
-        local project = load_project_config()
-        -- Preserve a model chosen through the 99 picker across reloads,
-        -- unless the project config explicitly sets one.
-        local ok, current_model = pcall(_99.get_model)
-        local runtime = {}
-        if ok and current_model ~= nil and current_model ~= "" then
-          runtime.model = current_model
-        end
-        _99.setup(vim.tbl_deep_extend("force", base_config, runtime, project))
-      end
-
-      apply99()
-      vim.api.nvim_create_autocmd("DirChanged", {
-        pattern = "*",
-        callback = apply99,
-      })
+      -- Base config; override per-project via Neovim's built-in `.nvim.lua` (exrc).
+      -- `.nvim.lua` runs after init.lua, so calling `require("99").setup({...})`
+      -- there will override these defaults for that session.
+      _99.setup(base_config)
 
       local provider_names = {
         pi = _99.Providers.PiProvider,
@@ -96,7 +67,7 @@ in {
         end
         base_config.provider = provider
         base_config.model = nil
-        apply99()
+        _99.setup(base_config)
         vim.notify("99: switched to " .. key)
       end, {
         nargs = 1,
