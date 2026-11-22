@@ -100,7 +100,9 @@ in {
 
       vim.keymap.set("n", "<leader>9p", "<cmd>NinetyNineProvider pi<cr>", { desc = "99: use pi provider" })
       vim.keymap.set("n", "<leader>9c", "<cmd>NinetyNineProvider claude<cr>", { desc = "99: use claude provider" })
-      vim.keymap.set("n", "<leader>9m", "<cmd>Telescope ninety_nine models<cr>", { desc = "99: pick model" })
+      vim.keymap.set("n", "<leader>9m", function()
+      require("99.extensions.telescope").select_model()
+    end, { desc = "99: pick model" })
     end
   '';
 
