@@ -61,7 +61,14 @@ in {
 
       local function apply99()
         local project = load_project_config()
-        _99.setup(vim.tbl_deep_extend("force", base_config, project))
+        -- Preserve a model chosen through the 99 picker across reloads,
+        -- unless the project config explicitly sets one.
+        local ok, current_model = pcall(_99.get_model)
+        local runtime = {}
+        if ok and current_model ~= nil and current_model ~= "" then
+          runtime.model = current_model
+        end
+        _99.setup(vim.tbl_deep_extend("force", base_config, runtime, project))
       end
 
       apply99()
