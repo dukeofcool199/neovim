@@ -79,8 +79,37 @@ in {
       vim.keymap.set("n", "<leader>9p", "<cmd>NinetyNineProvider pi<cr>", { desc = "99: use pi provider" })
       vim.keymap.set("n", "<leader>9c", "<cmd>NinetyNineProvider claude<cr>", { desc = "99: use claude provider" })
       vim.keymap.set("n", "<leader>9m", function()
-      require("99.extensions.telescope").select_model()
-    end, { desc = "99: pick model" })
+        require("99.extensions.telescope").select_model()
+      end, { desc = "99: pick model" })
+
+      vim.api.nvim_create_user_command("NinetyNineSet", function(opts)
+        local args = vim.split(opts.args, "%s+")
+        local provider_key = args[1]
+        local model = table.concat(args, " ", 2)
+        local provider = provider_names[provider_key]
+        if not provider then
+          local keys = table.concat(vim.tbl_keys(provider_names), ", ")
+          vim.notify("99: unknown provider '" .. provider_key .. "'. Use: " .. keys, vim.log.levels.ERROR)
+          return
+        end
+        if model == "" then
+          vim.notify("99: model required", vim.log.levels.ERROR)
+          return
+        end
+        base_config.provider = provider
+        base_config.model = model
+        _99.setup(base_config)
+        vim.notify("99: set to " .. provider_key .. " / " .. model)
+      end, {
+        nargs = "+",
+        complete = function(_, cmdline)
+          local parts = vim.split(vim.trim(cmdline), "%s+")
+          if #parts <= 2 then
+            return vim.tbl_keys(provider_names)
+          end
+          return {}
+        end,
+      })
     end
   '';
 
