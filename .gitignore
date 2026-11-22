@@ -3,3 +3,4 @@ packages/neovim/lua/.luarc.json
 .direnv
 .claude
 .claude
+.nvim.lua
