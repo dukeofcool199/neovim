@@ -14,28 +14,94 @@ in {
   extraPlugins = [plugin-99];
 
   extraConfigLua = ''
-    local _99 = require("99")
-    _99.setup({
-      provider = _99.Providers.ClaudeCodeProvider,
-      model = "sonnet",
-      logger = {
-        level = _99.DEBUG,
-        path = "/tmp/" .. vim.fs.basename(vim.uv.cwd()) .. ".99.debug",
-        print_on_error = true,
-      },
-      -- Outside cwd, claude's permission checks reject the temp files.
-      tmp_dir = "./tmp",
-      completion = {
-        custom_rules = {
-          vim.fn.expand("~/.claude/skills"),
-          ".claude/skills",
+    do
+      local _99 = require("99")
+
+      local base_config = {
+        provider = _99.Providers.PiProvider,
+        -- optional: pin a model as a provider/model reference (e.g. "anthropic/claude-sonnet-4-5").
+        -- if omitted, 99 uses pi's own default (settings.json defaultProvider/defaultModel).
+        -- model = "anthropic/claude-sonnet-4-5",
+        logger = {
+          level = _99.DEBUG,
+          path = "/tmp/" .. vim.fs.basename(vim.uv.cwd()) .. ".99.debug",
+          print_on_error = true,
         },
-      },
-      md_files = {
-        "AGENT.md",
-        "CLAUDE.md",
-      },
-    })
+        -- Outside cwd, claude's permission checks reject the temp files.
+        tmp_dir = "./tmp",
+        completion = {
+          custom_rules = {
+            vim.fn.expand("~/.claude/skills"),
+            ".claude/skills",
+          },
+        },
+        md_files = {
+          "AGENT.md",
+          "CLAUDE.md",
+        },
+      }
+
+      --- Load project-local 99 config from `.99.lua` in the cwd.
+      --- The file should return a table of options to merge over base_config.
+      local function load_project_config()
+        local path = vim.uv.cwd() .. "/.99.lua"
+        if vim.fn.filereadable(path) == 0 then
+          return {}
+        end
+        local ok, cfg = pcall(dofile, path)
+        if not ok then
+          vim.notify("99: failed to load " .. path .. ": " .. tostring(cfg), vim.log.levels.WARN)
+          return {}
+        end
+        if type(cfg) ~= "table" then
+          return {}
+        end
+        return cfg
+      end
+
+      local function apply99()
+        local project = load_project_config()
+        _99.setup(vim.tbl_deep_extend("force", base_config, project))
+      end
+
+      apply99()
+      vim.api.nvim_create_autocmd("DirChanged", {
+        pattern = "*",
+        callback = apply99,
+      })
+
+      local provider_names = {
+        pi = _99.Providers.PiProvider,
+        claude = _99.Providers.ClaudeCodeProvider,
+        opencode = _99.Providers.OpenCodeProvider,
+        cursor = _99.Providers.CursorAgentProvider,
+        kiro = _99.Providers.KiroProvider,
+        gemini = _99.Providers.GeminiCLIProvider,
+      }
+
+      vim.api.nvim_create_user_command("NinetyNineProvider", function(opts)
+        local key = opts.args
+        local provider = provider_names[key]
+        if not provider then
+          local keys = table.concat(vim.tbl_keys(provider_names), ", ")
+          vim.notify("99: unknown provider '" .. key .. "'. Use: " .. keys, vim.log.levels.ERROR)
+          return
+        end
+        base_config.provider = provider
+        base_config.model = nil
+        apply99()
+        vim.notify("99: switched to " .. key)
+      end, {
+        nargs = 1,
+        complete = function()
+          return vim.tbl_keys(provider_names)
+        end,
+      })
+
+      vim.keymap.set("n", "<leader>9p", "<cmd>NinetyNineProvider pi<cr>", { desc = "99: use pi provider" })
+      vim.keymap.set("n", "<leader>9c", "<cmd>NinetyNineProvider claude<cr>", { desc = "99: use claude provider" })
+      vim.keymap.set("n", "<leader>9m", "<cmd>Telescope ninety_nine models<cr>", { desc = "99: pick model" })
+    end
   '';
 
   keymaps = [
