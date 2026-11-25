@@ -1,5 +1,5 @@
 # sidekick.nvim -- CLI agents in a floating terminal, the whole set under
-# <leader>a: claude, aider, opencode, pi, plus sending editor context into
+# <leader>a: claude, pi, plus sending editor context into
 # whichever is running.
 {pkgs, ...}: let
   sidekick-nvim = pkgs.vimUtils.buildVimPlugin {
@@ -16,10 +16,19 @@ in {
   extraPlugins = [sidekick-nvim];
 
   extraConfigLua = ''
-    -- One key in, same key out. Acts on the most recently focused terminal
-    -- rather than asking sidekick to resolve a session, so several running
-    -- agents never raise a picker on the fast path; with none running it
-    -- starts claude.
+
+    _G.default_sidekick_client = "claude"
+
+    function _G.set_sidekick_default(client)
+      local valid = { claude = true, pi = true }
+      if not valid[client] then
+        vim.notify("sidekick: unknown client '" .. tostring(client) .. "'", vim.log.levels.ERROR)
+        return
+      end
+      _G.default_sidekick_client = client
+      vim.notify("sidekick default: " .. client, vim.log.levels.INFO)
+    end
+
     function _G.sidekick_overlay()
       local terminals = require("sidekick.cli.terminal").sessions()
       table.sort(terminals, function(a, b)
@@ -27,7 +36,7 @@ in {
       end)
       local term = terminals[1]
       if not term then
-        return require("sidekick.cli").toggle({ name = "claude", focus = true })
+        return require("sidekick.cli").toggle({ name = _G.default_sidekick_client, focus = true })
       end
       if term:is_focused() then
         term:hide()
@@ -76,9 +85,7 @@ in {
       };
     }
     (keymapper nv "<leader>aa" "toggle()" "Toggle CLI")
-    (keymapper "n" "<leader>ac" "toggle({ name = 'claude', focus = true })" "Toggle Claude Code")
-    (keymapper "n" "<leader>ai" "toggle({ name = 'aider', focus = true })" "Toggle Aider")
-    (keymapper "n" "<leader>ao" "toggle({ name = 'opencode', focus = true })" "Toggle opencode")
+    (keymapper "n" "<leader>ac" "toggle({ name = _G.default_sidekick_client, focus = true })" "Toggle default sidekick client")
     (keymapper "n" "<leader>aP" "toggle({ name = 'pi', focus = true })" "Toggle pi")
     (keymapper "n" "<leader>as" "select()" "Select CLI tool")
     (keymapper "n" "<leader>ad" "close()" "Detach CLI session")
