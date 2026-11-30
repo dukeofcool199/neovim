@@ -38,5 +38,6 @@
     ./prompt-yank.nix
     ./better-escape.nix
     ./dap.nix
+    ./overseer.nix
   ];
 }

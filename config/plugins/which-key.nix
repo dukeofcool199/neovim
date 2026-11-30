@@ -94,6 +94,10 @@
           group = "Workspace";
         }
         {
+          __unkeyed-1 = "<leader>x";
+          group = "Tasks";
+        }
+        {
           __unkeyed-1 = "<leader><leader>";
           group = "Hop";
         }
