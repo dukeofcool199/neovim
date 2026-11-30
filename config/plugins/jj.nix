@@ -444,6 +444,10 @@ in {
         end)
       end
 
+      function M.review_revset(revset)
+        open_file_picker(revset)
+      end
+
       return M
     end
   '';
