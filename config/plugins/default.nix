@@ -39,5 +39,6 @@
     ./better-escape.nix
     ./dap.nix
     ./overseer.nix
+    ./rustel.nix
   ];
 }
