@@ -17,6 +17,19 @@ in {
         };
       };
 
+      sections.lualine_c = [
+        {
+          __unkeyed-1 = "filename";
+          path = 1;
+        }
+      ];
+      inactive_sections.lualine_c = [
+        {
+          __unkeyed-1 = "filename";
+          path = 1;
+        }
+      ];
+
       extensions = ["quickfix" "nvim-tree" "toggleterm" "fzf"];
     };
   };
