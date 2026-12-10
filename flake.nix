@@ -8,12 +8,24 @@
       url = "github:nix-community/nixvim";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    neovim-src = {
+      url = "github:neovim/neovim/release-0.13";
+      flake = false;
+    };
+
+    neovim-nightly-overlay = {
+      url = "github:nix-community/neovim-nightly-overlay";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.neovim-src.follows = "neovim-src";
+    };
   };
 
   outputs = {
     self,
     nixpkgs,
     nixvim,
+    neovim-nightly-overlay,
     ...
   }: let
     systems = ["x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin"];
@@ -33,7 +45,10 @@
         else "0000000000000000000000000000000000000000";
       nvim = nixvim'.makeNixvimWithModule {
         inherit pkgs;
-        module = import ./config;
+        module = {
+          imports = [./config];
+          package = neovim-nightly-overlay.packages.${system}.default;
+        };
         extraSpecialArgs = {inherit gitRev;};
       };
       notes = pkgs.writeShellScriptBin "notes" ''
