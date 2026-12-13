@@ -177,6 +177,26 @@
         desc = "Save";
       };
     }
+    {
+      mode = "n";
+      key = "<leader>m";
+      action = "<cmd>!make<cr>";
+      options = {
+        silent = true;
+        noremap = true;
+        desc = "make";
+      };
+    }
+    {
+      mode = "n";
+      key = "<leader>M";
+      action = "<cmd>terminal make<cr>";
+      options = {
+        silent = true;
+        noremap = true;
+        desc = "terminal make";
+      };
+    }
 
     {
       mode = "n";
