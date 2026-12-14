@@ -42,10 +42,6 @@
           group = "Jujutsu";
         }
         {
-          __unkeyed-1 = "<leader>m";
-          group = "Multi Cursor";
-        }
-        {
           __unkeyed-1 = "<leader>n";
           group = "Notes";
         }

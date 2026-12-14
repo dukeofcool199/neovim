@@ -18,7 +18,6 @@
     ./toggleterm.nix
     ./todo-comments.nix
     ./conform.nix
-    ./multicursors.nix
     ./misc.nix
     ./exrc.nix
     ./extra-plugins.nix

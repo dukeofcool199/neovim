@@ -42,10 +42,33 @@
     {
       mode = "n";
       key = "<C-l>";
-      action = ":wincmd l<cr>";
+      # Overrides CTRL-L-default, which is what clears 0.13 multicursors; keep that job when any exist.
+      action.__raw = ''
+        function()
+          local ns = vim.api.nvim_create_namespace("nvim.multicursor")
+          if #vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, { limit = 1 }) > 0 then
+            vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
+            vim.cmd.nohlsearch()
+          else
+            vim.cmd.wincmd("l")
+          end
+        end
+      '';
       options = {
         silent = true;
         noremap = true;
+        desc = "Clear multicursors, else window right";
+      };
+    }
+
+    # zq is a same-finger pinky roll; M gives up "middle of window".
+    {
+      mode = ["n" "x"];
+      key = "M";
+      action = "zq";
+      options = {
+        noremap = true;
+        desc = "Multicursor at {motion} targets (zq)";
       };
     }
 

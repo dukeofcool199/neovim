@@ -1,10 +1,10 @@
-{ ... }: {
+{...}: {
   plugins.oil = {
     enable = true;
 
     settings = {
       default_file_explorer = true;
-      columns = [ "icon" ];
+      columns = ["icon"];
       buf_options = {
         buflisted = false;
         bufhidden = "hide";
@@ -53,7 +53,21 @@
           __unkeyed-1 = "actions.close";
           mode = "n";
         };
-        "<C-l>" = "actions.refresh";
+        "<C-l>" = {
+          __unkeyed-1.__raw = ''
+            function()
+              local ns = vim.api.nvim_create_namespace("nvim.multicursor")
+              if #vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, { limit = 1 }) > 0 then
+                vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
+                vim.cmd.nohlsearch()
+              else
+                require("oil.actions").refresh.callback()
+              end
+            end
+          '';
+          desc = "Clear multicursors, else refresh";
+          mode = "n";
+        };
         "-" = {
           __unkeyed-1 = "actions.parent";
           mode = "n";
@@ -122,17 +136,17 @@
       };
       confirmation = {
         max_width = 0.9;
-        min_width = [ 40 0.4 ];
+        min_width = [40 0.4];
         max_height = 0.9;
-        min_height = [ 5 0.1 ];
+        min_height = [5 0.1];
         border = "rounded";
         win_options.winblend = 0;
       };
       progress = {
         max_width = 0.9;
-        min_width = [ 40 0.4 ];
-        max_height = [ 10 0.9 ];
-        min_height = [ 5 0.1 ];
+        min_width = [40 0.4];
+        max_height = [10 0.9];
+        min_height = [5 0.1];
         border = "rounded";
         minimized_border = "none";
         win_options.winblend = 0;
