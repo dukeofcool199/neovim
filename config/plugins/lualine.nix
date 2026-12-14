@@ -17,6 +17,8 @@ in {
         };
       };
 
+      # nixvim strips empty lists, which would leave lualine's branch/diff/diagnostics default.
+      sections.lualine_b.__raw = "{}";
       sections.lualine_c = [
         {
           __unkeyed-1 = "filename";

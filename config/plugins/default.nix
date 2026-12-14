@@ -2,6 +2,7 @@
   imports = [
     ./colorscheme.nix
     ./treesitter.nix
+    ./treesitter-context.nix
     ./telescope.nix
     ./lualine.nix
     ./cmp.nix
