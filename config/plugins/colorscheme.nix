@@ -1,5 +1,5 @@
 {...}: {
-  colorscheme = "gruvbox";
+  colorscheme = "monokai-pro";
 
   colorschemes = {
     tokyonight = {
