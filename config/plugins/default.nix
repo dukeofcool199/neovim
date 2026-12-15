@@ -41,6 +41,8 @@
     ./overseer.nix
     ./rustel.nix
     ./agent-handoff.nix
+    ./spider.nix
+    ./blink.nix
     ./comment-fold.nix
   ];
 }

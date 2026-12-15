@@ -1,0 +1,5 @@
+{...}: {
+  plugins.spider = {
+    enable = true;
+  };
+}
