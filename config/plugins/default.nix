@@ -43,7 +43,6 @@
     ./agent-handoff.nix
     ./spider.nix
     ./blink.nix
-    ./smear.nix
     ./comment-fold.nix
   ];
 }
